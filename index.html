@@ -2314,6 +2314,45 @@ body{overflow-x:hidden}
 .demo-search input{height:38px;font-size:12px}
 }
 </style>
+<style id="hero-carousel-full-dict-fix">
+/* David, 2026-11-30 : "ya cerain bug en haut du site web dans les video
+   qui swipe, quand on swipe ca ne se replac epas bien... et jaimerais
+   quiil puissen swiper tout les mots" -- deux choses ici.
+   1) Le carrousel passe de 5 mots en dur a TOUS les mots du
+      dictionnaire (voir le script heroCarousel plus bas).
+   2) Le bug de repositionnement : #hcTrack a son padding gauche/droit
+      (defini dans 5 blocs <style> differents, pour centrer la
+      diapositive active) -- or ce padding de fin n'est PAS compte par
+      Chrome/Safari dans le scroll quand le contenu deborde (bug connu
+      des conteneurs flex scrollables), donc le scroll natif ne pouvait
+      jamais atteindre la position parfaitement centree pres des bords.
+      Verifie empiriquement (Playwright) : l'ecart correspond exactement
+      au padding perdu, a toutes les tailles d'ecran testees.
+      Correction : un selecteur #id gagne TOUJOURS sur un selecteur
+      .classe (meme !important) par specificite, donc la regle
+      ci-dessous neutralise ce padding sans toucher aux 5 blocs
+      existants (donc sans toucher a l'effet 3D que David a approuve) --
+      remplace par de vrais elements .hc-spacer (comptes correctement
+      dans le scroll car ce sont des enfants du flex, pas du padding),
+      dimensionnes en JS avec exactement la meme formule de centrage. */
+#hcTrack { padding: 0 !important; }
+.hc-spacer { flex: none !important; width: 0; height: 1px; }
+/* David, 2026-11-30 (suite) : avec 325 diapositives, #hcTrack est
+   desormais ENORME (toute la largeur deroulante), et sa propre regle
+   perspective (en plus de celle de #hcViewport et de .hero-carousel --
+   3 ancetres l'appliquaient deja, voir le commentaire plus haut) place
+   son point de fuite au centre de SA PROPRE boite, donc tres loin des
+   diapositives visibles. Resultat verifie dans Chrome : la voisine de
+   DROITE de la carte active se projetait en 3D de facon degeneree
+   (boite de ~1700px, hors ecran) et devenait invisible, alors que la
+   voisine de gauche restait correcte -- jamais remarque avant car
+   l'ancienne version (5 mots) donnait a #hcTrack une largeur proche de
+   celle de l'ecran, donc un centre proche de la zone visible. Neutralise
+   ici sans toucher aux 5 blocs existants : #hcViewport et .hero-carousel
+   gardent leur perspective (leur propre centre reste correct, il ne
+   grandit pas avec le nombre de mots), donc l'effet 3D est identique. */
+#hcTrack { perspective: none !important; }
+</style>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -2438,7 +2477,7 @@ body{overflow-x:hidden}
   <div class="opening-art" aria-hidden="true"><svg preserveAspectRatio="none" viewBox="0 0 700 440" fill="none"><defs><linearGradient id="signalInk" x1="0" y1="0" x2="700" y2="440" gradientUnits="userSpaceOnUse"><stop stop-color="#7C4DFF"/><stop offset=".48" stop-color="#E853D7"/><stop offset="1" stop-color="#FF8058"/></linearGradient></defs><g class="ribbon-mesh" stroke="url(#signalInk)" stroke-width="2.4"><path class="ribbon-strand" d="M -50 230.0 C 95 300.0, 145 -60.0, 290 110.0 S 360 450.0, 475 335.0 S 600 -20.0, 760 140.0" opacity="0.46"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 230.0 C 95 300.0, 145 -60.0, 290 110.0 S 360 450.0, 475 335.0 S 600 -20.0, 760 140.0;M -50 220.0 C 120 60.0, 140 360.0, 290 210.0 S 390 -20.0, 475 175.0 S 620 440.0, 760 215.0;M -50 230.0 C 95 300.0, 145 -60.0, 290 110.0 S 360 450.0, 475 335.0 S 600 -20.0, 760 140.0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 232.2 C 95 298.6, 145 -55.2, 290 112.1 S 360 446.6, 475 332.2 S 600 -15.5, 760 143.1" opacity="0.48"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 232.2 C 95 298.6, 145 -55.2, 290 112.1 S 360 446.6, 475 332.2 S 600 -15.5, 760 143.1;M -50 222.2 C 120 63.4, 140 354.8, 290 207.2 S 390 -15.5, 475 177.2 S 620 436.6, 760 218.1;M -50 232.2 C 95 298.6, 145 -55.2, 290 112.1 S 360 446.6, 475 332.2 S 600 -15.5, 760 143.1" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 234.5 C 95 297.2, 145 -50.3, 290 114.1 S 360 443.1, 475 329.5 S 600 -11.0, 760 146.2" opacity="0.49"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 234.5 C 95 297.2, 145 -50.3, 290 114.1 S 360 443.1, 475 329.5 S 600 -11.0, 760 146.2;M -50 224.5 C 120 66.9, 140 349.7, 290 204.5 S 390 -11.0, 475 179.5 S 620 433.1, 760 221.2;M -50 234.5 C 95 297.2, 145 -50.3, 290 114.1 S 360 443.1, 475 329.5 S 600 -11.0, 760 146.2" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 236.7 C 95 295.9, 145 -45.5, 290 116.2 S 360 439.7, 475 326.7 S 600 -6.6, 760 149.3" opacity="0.51"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 236.7 C 95 295.9, 145 -45.5, 290 116.2 S 360 439.7, 475 326.7 S 600 -6.6, 760 149.3;M -50 226.7 C 120 70.3, 140 344.5, 290 201.7 S 390 -6.6, 475 181.7 S 620 429.7, 760 224.3;M -50 236.7 C 95 295.9, 145 -45.5, 290 116.2 S 360 439.7, 475 326.7 S 600 -6.6, 760 149.3" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 239.0 C 95 294.5, 145 -40.7, 290 118.3 S 360 436.2, 475 324.0 S 600 -2.1, 760 152.4" opacity="0.53"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 239.0 C 95 294.5, 145 -40.7, 290 118.3 S 360 436.2, 475 324.0 S 600 -2.1, 760 152.4;M -50 229.0 C 120 73.8, 140 339.3, 290 199.0 S 390 -2.1, 475 184.0 S 620 426.2, 760 227.4;M -50 239.0 C 95 294.5, 145 -40.7, 290 118.3 S 360 436.2, 475 324.0 S 600 -2.1, 760 152.4" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 241.2 C 95 293.1, 145 -35.9, 290 120.3 S 360 432.8, 475 321.2 S 600 2.4, 760 155.5" opacity="0.54"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 241.2 C 95 293.1, 145 -35.9, 290 120.3 S 360 432.8, 475 321.2 S 600 2.4, 760 155.5;M -50 231.2 C 120 77.2, 140 334.1, 290 196.2 S 390 2.4, 475 186.2 S 620 422.8, 760 230.5;M -50 241.2 C 95 293.1, 145 -35.9, 290 120.3 S 360 432.8, 475 321.2 S 600 2.4, 760 155.5" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 243.4 C 95 291.7, 145 -31.0, 290 122.4 S 360 429.3, 475 318.4 S 600 6.9, 760 158.6" opacity="0.56"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 243.4 C 95 291.7, 145 -31.0, 290 122.4 S 360 429.3, 475 318.4 S 600 6.9, 760 158.6;M -50 233.4 C 120 80.7, 140 329.0, 290 193.4 S 390 6.9, 475 188.4 S 620 419.3, 760 233.6;M -50 243.4 C 95 291.7, 145 -31.0, 290 122.4 S 360 429.3, 475 318.4 S 600 6.9, 760 158.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 245.7 C 95 290.3, 145 -26.2, 290 124.5 S 360 425.9, 475 315.7 S 600 11.4, 760 161.7" opacity="0.58"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 245.7 C 95 290.3, 145 -26.2, 290 124.5 S 360 425.9, 475 315.7 S 600 11.4, 760 161.7;M -50 235.7 C 120 84.1, 140 323.8, 290 190.7 S 390 11.4, 475 190.7 S 620 415.9, 760 236.7;M -50 245.7 C 95 290.3, 145 -26.2, 290 124.5 S 360 425.9, 475 315.7 S 600 11.4, 760 161.7" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 247.9 C 95 289.0, 145 -21.4, 290 126.6 S 360 422.4, 475 312.9 S 600 15.9, 760 164.8" opacity="0.59"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 247.9 C 95 289.0, 145 -21.4, 290 126.6 S 360 422.4, 475 312.9 S 600 15.9, 760 164.8;M -50 237.9 C 120 87.6, 140 318.6, 290 187.9 S 390 15.9, 475 192.9 S 620 412.4, 760 239.8;M -50 247.9 C 95 289.0, 145 -21.4, 290 126.6 S 360 422.4, 475 312.9 S 600 15.9, 760 164.8" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 250.2 C 95 287.6, 145 -16.6, 290 128.6 S 360 419.0, 475 310.2 S 600 20.3, 760 167.9" opacity="0.61"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 250.2 C 95 287.6, 145 -16.6, 290 128.6 S 360 419.0, 475 310.2 S 600 20.3, 760 167.9;M -50 240.2 C 120 91.0, 140 313.4, 290 185.2 S 390 20.3, 475 195.2 S 620 409.0, 760 242.9;M -50 250.2 C 95 287.6, 145 -16.6, 290 128.6 S 360 419.0, 475 310.2 S 600 20.3, 760 167.9" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 252.4 C 95 286.2, 145 -11.7, 290 130.7 S 360 415.5, 475 307.4 S 600 24.8, 760 171.0" opacity="0.63"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 252.4 C 95 286.2, 145 -11.7, 290 130.7 S 360 415.5, 475 307.4 S 600 24.8, 760 171.0;M -50 242.4 C 120 94.5, 140 308.3, 290 182.4 S 390 24.8, 475 197.4 S 620 405.5, 760 246.0;M -50 252.4 C 95 286.2, 145 -11.7, 290 130.7 S 360 415.5, 475 307.4 S 600 24.8, 760 171.0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 254.7 C 95 284.8, 145 -6.9, 290 132.8 S 360 412.1, 475 304.7 S 600 29.3, 760 174.1" opacity="0.64"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 254.7 C 95 284.8, 145 -6.9, 290 132.8 S 360 412.1, 475 304.7 S 600 29.3, 760 174.1;M -50 244.7 C 120 97.9, 140 303.1, 290 179.7 S 390 29.3, 475 199.7 S 620 402.1, 760 249.1;M -50 254.7 C 95 284.8, 145 -6.9, 290 132.8 S 360 412.1, 475 304.7 S 600 29.3, 760 174.1" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 256.9 C 95 283.4, 145 -2.1, 290 134.8 S 360 408.6, 475 301.9 S 600 33.8, 760 177.2" opacity="0.66"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 256.9 C 95 283.4, 145 -2.1, 290 134.8 S 360 408.6, 475 301.9 S 600 33.8, 760 177.2;M -50 246.9 C 120 101.4, 140 297.9, 290 176.9 S 390 33.8, 475 201.9 S 620 398.6, 760 252.2;M -50 256.9 C 95 283.4, 145 -2.1, 290 134.8 S 360 408.6, 475 301.9 S 600 33.8, 760 177.2" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 259.1 C 95 282.1, 145 2.8, 290 136.9 S 360 405.2, 475 299.1 S 600 38.3, 760 180.3" opacity="0.68"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 259.1 C 95 282.1, 145 2.8, 290 136.9 S 360 405.2, 475 299.1 S 600 38.3, 760 180.3;M -50 249.1 C 120 104.8, 140 292.8, 290 174.1 S 390 38.3, 475 204.1 S 620 395.2, 760 255.3;M -50 259.1 C 95 282.1, 145 2.8, 290 136.9 S 360 405.2, 475 299.1 S 600 38.3, 760 180.3" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 261.4 C 95 280.7, 145 7.6, 290 139.0 S 360 401.7, 475 296.4 S 600 42.8, 760 183.4" opacity="0.69"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 261.4 C 95 280.7, 145 7.6, 290 139.0 S 360 401.7, 475 296.4 S 600 42.8, 760 183.4;M -50 251.4 C 120 108.3, 140 287.6, 290 171.4 S 390 42.8, 475 206.4 S 620 391.7, 760 258.4;M -50 261.4 C 95 280.7, 145 7.6, 290 139.0 S 360 401.7, 475 296.4 S 600 42.8, 760 183.4" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 263.6 C 95 279.3, 145 12.4, 290 141.0 S 360 398.3, 475 293.6 S 600 47.2, 760 186.6" opacity="0.71"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 263.6 C 95 279.3, 145 12.4, 290 141.0 S 360 398.3, 475 293.6 S 600 47.2, 760 186.6;M -50 253.6 C 120 111.7, 140 282.4, 290 168.6 S 390 47.2, 475 208.6 S 620 388.3, 760 261.6;M -50 263.6 C 95 279.3, 145 12.4, 290 141.0 S 360 398.3, 475 293.6 S 600 47.2, 760 186.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 265.9 C 95 277.9, 145 17.2, 290 143.1 S 360 394.8, 475 290.9 S 600 51.7, 760 189.7" opacity="0.72"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 265.9 C 95 277.9, 145 17.2, 290 143.1 S 360 394.8, 475 290.9 S 600 51.7, 760 189.7;M -50 255.9 C 120 115.2, 140 277.2, 290 165.9 S 390 51.7, 475 210.9 S 620 384.8, 760 264.7;M -50 265.9 C 95 277.9, 145 17.2, 290 143.1 S 360 394.8, 475 290.9 S 600 51.7, 760 189.7" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 268.1 C 95 276.6, 145 22.1, 290 145.2 S 360 391.4, 475 288.1 S 600 56.2, 760 192.8" opacity="0.74"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 268.1 C 95 276.6, 145 22.1, 290 145.2 S 360 391.4, 475 288.1 S 600 56.2, 760 192.8;M -50 258.1 C 120 118.6, 140 272.1, 290 163.1 S 390 56.2, 475 213.1 S 620 381.4, 760 267.8;M -50 268.1 C 95 276.6, 145 22.1, 290 145.2 S 360 391.4, 475 288.1 S 600 56.2, 760 192.8" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 270.3 C 95 275.2, 145 26.9, 290 147.2 S 360 387.9, 475 285.3 S 600 60.7, 760 195.9" opacity="0.76"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 270.3 C 95 275.2, 145 26.9, 290 147.2 S 360 387.9, 475 285.3 S 600 60.7, 760 195.9;M -50 260.3 C 120 122.1, 140 266.9, 290 160.3 S 390 60.7, 475 215.3 S 620 377.9, 760 270.9;M -50 270.3 C 95 275.2, 145 26.9, 290 147.2 S 360 387.9, 475 285.3 S 600 60.7, 760 195.9" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 272.6 C 95 273.8, 145 31.7, 290 149.3 S 360 384.5, 475 282.6 S 600 65.2, 760 199.0" opacity="0.77"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 272.6 C 95 273.8, 145 31.7, 290 149.3 S 360 384.5, 475 282.6 S 600 65.2, 760 199.0;M -50 262.6 C 120 125.5, 140 261.7, 290 157.6 S 390 65.2, 475 217.6 S 620 374.5, 760 274.0;M -50 272.6 C 95 273.8, 145 31.7, 290 149.3 S 360 384.5, 475 282.6 S 600 65.2, 760 199.0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 274.8 C 95 272.4, 145 36.6, 290 151.4 S 360 381.0, 475 279.8 S 600 69.7, 760 202.1" opacity="0.79"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 274.8 C 95 272.4, 145 36.6, 290 151.4 S 360 381.0, 475 279.8 S 600 69.7, 760 202.1;M -50 264.8 C 120 129.0, 140 256.6, 290 154.8 S 390 69.7, 475 219.8 S 620 371.0, 760 277.1;M -50 274.8 C 95 272.4, 145 36.6, 290 151.4 S 360 381.0, 475 279.8 S 600 69.7, 760 202.1" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 277.1 C 95 271.0, 145 41.4, 290 153.4 S 360 377.6, 475 277.1 S 600 74.1, 760 205.2" opacity="0.81"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 277.1 C 95 271.0, 145 41.4, 290 153.4 S 360 377.6, 475 277.1 S 600 74.1, 760 205.2;M -50 267.1 C 120 132.4, 140 251.4, 290 152.1 S 390 74.1, 475 222.1 S 620 367.6, 760 280.2;M -50 277.1 C 95 271.0, 145 41.4, 290 153.4 S 360 377.6, 475 277.1 S 600 74.1, 760 205.2" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 279.3 C 95 269.7, 145 46.2, 290 155.5 S 360 374.1, 475 274.3 S 600 78.6, 760 208.3" opacity="0.82"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 279.3 C 95 269.7, 145 46.2, 290 155.5 S 360 374.1, 475 274.3 S 600 78.6, 760 208.3;M -50 269.3 C 120 135.9, 140 246.2, 290 149.3 S 390 78.6, 475 224.3 S 620 364.1, 760 283.3;M -50 279.3 C 95 269.7, 145 46.2, 290 155.5 S 360 374.1, 475 274.3 S 600 78.6, 760 208.3" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 281.6 C 95 268.3, 145 51.0, 290 157.6 S 360 370.7, 475 271.6 S 600 83.1, 760 211.4" opacity="0.84"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 281.6 C 95 268.3, 145 51.0, 290 157.6 S 360 370.7, 475 271.6 S 600 83.1, 760 211.4;M -50 271.6 C 120 139.3, 140 241.0, 290 146.6 S 390 83.1, 475 226.6 S 620 360.7, 760 286.4;M -50 281.6 C 95 268.3, 145 51.0, 290 157.6 S 360 370.7, 475 271.6 S 600 83.1, 760 211.4" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 283.8 C 95 266.9, 145 55.9, 290 159.7 S 360 367.2, 475 268.8 S 600 87.6, 760 214.5" opacity="0.86"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 283.8 C 95 266.9, 145 55.9, 290 159.7 S 360 367.2, 475 268.8 S 600 87.6, 760 214.5;M -50 273.8 C 120 142.8, 140 235.9, 290 143.8 S 390 87.6, 475 228.8 S 620 357.2, 760 289.5;M -50 283.8 C 95 266.9, 145 55.9, 290 159.7 S 360 367.2, 475 268.8 S 600 87.6, 760 214.5" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 286.0 C 95 265.5, 145 60.7, 290 161.7 S 360 363.8, 475 266.0 S 600 92.1, 760 217.6" opacity="0.87"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 286.0 C 95 265.5, 145 60.7, 290 161.7 S 360 363.8, 475 266.0 S 600 92.1, 760 217.6;M -50 276.0 C 120 146.2, 140 230.7, 290 141.0 S 390 92.1, 475 231.0 S 620 353.8, 760 292.6;M -50 286.0 C 95 265.5, 145 60.7, 290 161.7 S 360 363.8, 475 266.0 S 600 92.1, 760 217.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 288.3 C 95 264.1, 145 65.5, 290 163.8 S 360 360.3, 475 263.3 S 600 96.6, 760 220.7" opacity="0.89"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 288.3 C 95 264.1, 145 65.5, 290 163.8 S 360 360.3, 475 263.3 S 600 96.6, 760 220.7;M -50 278.3 C 120 149.7, 140 225.5, 290 138.3 S 390 96.6, 475 233.3 S 620 350.3, 760 295.7;M -50 288.3 C 95 264.1, 145 65.5, 290 163.8 S 360 360.3, 475 263.3 S 600 96.6, 760 220.7" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 290.5 C 95 262.8, 145 70.3, 290 165.9 S 360 356.9, 475 260.5 S 600 101.0, 760 223.8" opacity="0.91"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 290.5 C 95 262.8, 145 70.3, 290 165.9 S 360 356.9, 475 260.5 S 600 101.0, 760 223.8;M -50 280.5 C 120 153.1, 140 220.3, 290 135.5 S 390 101.0, 475 235.5 S 620 346.9, 760 298.8;M -50 290.5 C 95 262.8, 145 70.3, 290 165.9 S 360 356.9, 475 260.5 S 600 101.0, 760 223.8" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 292.8 C 95 261.4, 145 75.2, 290 167.9 S 360 353.4, 475 257.8 S 600 105.5, 760 226.9" opacity="0.92"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 292.8 C 95 261.4, 145 75.2, 290 167.9 S 360 353.4, 475 257.8 S 600 105.5, 760 226.9;M -50 282.8 C 120 156.6, 140 215.2, 290 132.8 S 390 105.5, 475 237.8 S 620 343.4, 760 301.9;M -50 292.8 C 95 261.4, 145 75.2, 290 167.9 S 360 353.4, 475 257.8 S 600 105.5, 760 226.9" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path class="ribbon-strand" d="M -50 295.0 C 95 260.0, 145 80.0, 290 170.0 S 360 350.0, 475 255.0 S 600 110.0, 760 230.0" opacity="0.94"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M -50 295.0 C 95 260.0, 145 80.0, 290 170.0 S 360 350.0, 475 255.0 S 600 110.0, 760 230.0;M -50 285.0 C 120 160.0, 140 210.0, 290 130.0 S 390 110.0, 475 240.0 S 620 340.0, 760 305.0;M -50 295.0 C 95 260.0, 145 80.0, 290 170.0 S 360 350.0, 475 255.0 S 600 110.0, 760 230.0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path></g></svg><span class="art-caption">UN GESTE SUFFIT POUR COMMENCER</span></div>
 </section>
 <div class="hero-extra" id="heroExtra" data-reveal>
-<div class="hero-carousel" id="heroCarousel"><button type="button" class="hc-arrow hc-arrow-prev" id="hcPrev" aria-label="Exemple précédent"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="hc-viewport" id="hcViewport"><div class="hc-track" id="hcTrack" role="listbox" aria-label="Exemples de signes en LSQ"><div class="hc-slide" role="option" data-word="bonjour"><video class="hc-video" playsinline preload="metadata" muted poster="/media/signs/posters/bonjour.jpg"><source src="/media/signs/bonjour.mp4" type="video/mp4"></video><button type="button" class="hc-play" aria-label="Lire l'exemple Bonjour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hc-meta"><span class="hc-meta-word">Bonjour</span><span class="hc-meta-sub">Exemple en LSQ</span><span class="hc-meta-dur" data-dur></span></div></div><div class="hc-slide" role="option" data-word="merci"><video class="hc-video" playsinline preload="metadata" muted poster="/media/signs/posters/merci.jpg"><source src="/media/signs/merci.mp4" type="video/mp4"></video><button type="button" class="hc-play" aria-label="Lire l'exemple Merci"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hc-meta"><span class="hc-meta-word">Merci</span><span class="hc-meta-sub">Exemple en LSQ</span><span class="hc-meta-dur" data-dur></span></div></div><div class="hc-slide" role="option" data-word="famille"><video class="hc-video" playsinline preload="metadata" muted poster="/media/signs/posters/famille.jpg"><source src="/media/signs/famille.mp4" type="video/mp4"></video><button type="button" class="hc-play" aria-label="Lire l'exemple Famille"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hc-meta"><span class="hc-meta-word">Famille</span><span class="hc-meta-sub">Exemple en LSQ</span><span class="hc-meta-dur" data-dur></span></div></div><div class="hc-slide" role="option" data-word="content"><video class="hc-video" playsinline preload="metadata" muted poster="/media/signs/posters/content.jpg"><source src="/media/signs/content.mp4" type="video/mp4"></video><button type="button" class="hc-play" aria-label="Lire l'exemple Content"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hc-meta"><span class="hc-meta-word">Content</span><span class="hc-meta-sub">Exemple en LSQ</span><span class="hc-meta-dur" data-dur></span></div></div><div class="hc-slide" role="option" data-word="maison"><video class="hc-video" playsinline preload="metadata" muted poster="/media/signs/posters/maison.jpg"><source src="/media/signs/maison.mp4" type="video/mp4"></video><button type="button" class="hc-play" aria-label="Lire l'exemple Maison"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="hc-meta"><span class="hc-meta-word">Maison</span><span class="hc-meta-sub">Exemple en LSQ</span><span class="hc-meta-dur" data-dur></span></div></div></div></div><button type="button" class="hc-arrow hc-arrow-next" id="hcNext" aria-label="Exemple suivant"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="hero-carousel" id="heroCarousel"><button type="button" class="hc-arrow hc-arrow-prev" id="hcPrev" aria-label="Exemple précédent"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="hc-viewport" id="hcViewport"><div class="hc-track" id="hcTrack" role="listbox" aria-label="Exemples de signes en LSQ"></div></div><button type="button" class="hc-arrow hc-arrow-next" id="hcNext" aria-label="Exemple suivant"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div class="hero-progress ref-progress" role="status" aria-label="Progression du carrousel">
   <div class="hp-track"><span class="hp-fill" id="hpFill"></span></div>
   <span class="hp-count visually-hidden" id="hpCount">1 / 5</span>
@@ -8086,36 +8125,98 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
 </script>
 <script>
 (function heroCarousel() {
-  // David, 2026-11-20 : brief détaillé + image de référence pour le
-  // carrousel vidéo du Hero. Vraies vidéos (media/signs/*.mp4), vraie
-  // durée lue via loadedmetadata (jamais inventée), une seule vidéo
-  // jouée à la fois, flèches + swipe natif (scroll-snap) + compteur
-  // réel. Respecte prefers-reduced-motion (scroll instantané).
+  // David, 2026-11-20 : brief detaille + image de reference pour le
+  // carrousel video du Hero. Vraies videos (media/signs/*.mp4), vraie
+  // duree lue via loadedmetadata (jamais inventee), une seule video
+  // jouee a la fois, fleches + swipe natif (scroll-snap) + compteur
+  // reel. Respecte prefers-reduced-motion (scroll instantane).
   //
-  // David, 2026-11-20 (3e passe) : "on voit une vidéo isolée, je veux
-  // voir les 3 vidéos simultanément" -- avec seulement 5 vraies
-  // vidéos, la toute première (index 0) n'avait rien à montrer à sa
-  // gauche. Pour que les deux voisines soient TOUJOURS visibles --
-  // y compris sur la diapositive 1 -- le carrousel est bouclé : un
-  // clone (aria-hidden, inerte, non cliquable) de la dernière vidéo
-  // est placé avant la première, et un clone de la première après la
-  // dernière. Dès qu'un clone devient la diapositive la plus proche
-  // après un swipe/flèche, on saute instantanément (sans transition,
-  // donc invisible à l'oeil) vers la vraie diapositive correspondante.
-  // Le compteur/la barre de progression ne comptent eux que les 5
-  // vraies vidéos.
+  // David, 2026-11-20 (3e passe) : boucle via clones (voir plus bas).
+  //
+  // David, 2026-11-30 : "jaimerais quiil puissen swiper tout les mots" --
+  // les diapositives ne sont plus codees en dur (c'etait limite a 5
+  // mots) : elles sont generees ici a partir de TOUT le dictionnaire
+  // reel (window.SENSORIELLE_SPEECH_VIDEOS, 325 signes, meme source que
+  // la recherche du dictionnaire plus bas sur la page). Avec ~360 Mo de
+  // videos au total, un chargement paresseux ne donne une vraie
+  // <source> qu'aux diapositives proches de la position courante ; les
+  // autres restent sans aucun octet telecharge tant qu'on ne s'en
+  // approche pas en swipant.
+  //
+  // RÈGLE ABSOLUE : ne touche pas a media/sign-recognizer.js.
   var viewport = document.getElementById("hcViewport");
   var track = document.getElementById("hcTrack");
-  if (!viewport || !track) return;
-
-  var slides = Array.prototype.slice.call(track.querySelectorAll(".hc-slide"));
   var prevBtn = document.getElementById("hcPrev");
   var nextBtn = document.getElementById("hcNext");
   var fill = document.getElementById("hpFill");
   var count = document.getElementById("hpCount");
-  var total = slides.length;
-  var current = 0;
+  if (!viewport || !track) return;
+
+  var VIDEOS = window.SENSORIELLE_SPEECH_VIDEOS || {};
+  var DESCRIPTIONS = window.SENSORIELLE_WORD_DESCRIPTIONS || {};
+  // Les seules affiches statiques qui existent reellement sur le
+  // serveur (media/signs/posters/*.jpg) -- jamais inventer un chemin
+  // pour les 320 autres mots, ils n'ont simplement pas d'affiche.
+  var POSTERS = { bonjour: 1, merci: 1, famille: 1, content: 1, maison: 1 };
+  var words = Object.keys(VIDEOS);
+  if (!words.length) return;
+
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function capitalize(w) {
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }
+
+  function buildSlide(word) {
+    var slide = document.createElement("div");
+    slide.className = "hc-slide";
+    slide.setAttribute("role", "option");
+    slide.setAttribute("data-word", word);
+
+    var video = document.createElement("video");
+    video.className = "hc-video";
+    video.playsInline = true;
+    video.muted = true;
+    video.preload = "none";
+    if (POSTERS[word]) video.poster = "/media/signs/posters/" + word + ".jpg";
+
+    var playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "hc-play";
+    playBtn.setAttribute("aria-label", "Lire l'exemple " + capitalize(word));
+    playBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+    var meta = document.createElement("div");
+    meta.className = "hc-meta";
+    var wordEl = document.createElement("span");
+    wordEl.className = "hc-meta-word";
+    wordEl.textContent = capitalize(word);
+    var subEl = document.createElement("span");
+    subEl.className = "hc-meta-sub";
+    subEl.textContent = DESCRIPTIONS[word] || "Exemple en LSQ";
+    var durEl = document.createElement("span");
+    durEl.className = "hc-meta-dur";
+    durEl.setAttribute("data-dur", "");
+    meta.appendChild(wordEl);
+    meta.appendChild(subEl);
+    meta.appendChild(durEl);
+
+    slide.appendChild(video);
+    slide.appendChild(playBtn);
+    slide.appendChild(meta);
+    return slide;
+  }
+
+  var slides = words.map(buildSlide);
+  var frag = document.createDocumentFragment();
+  slides.forEach(function (s) { frag.appendChild(s); });
+  track.appendChild(frag);
+  var total = slides.length;
+
+  // Demarre sur "bonjour" quand il existe (porte d'entree historique du
+  // Hero), sinon sur le premier mot du dictionnaire.
+  var startIdx = words.indexOf("bonjour");
+  var current = startIdx >= 0 ? startIdx : 0;
 
   // -- Clones de bouclage (purement visuels, jamais interactifs) --
   var lastClone = slides[total - 1].cloneNode(true);
@@ -8128,19 +8229,68 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
     var v = clone.querySelector(".hc-video");
     if (v) {
       v.removeAttribute("id");
-      v.preload = "metadata";
-      // David, 2026-11-20 (5e passe) : le fondu du bouton/méta ne doit
-      // s'appliquer que lors d'une vraie lecture avec son (clic), jamais
-      // pendant la boucle ambiante muette -- sinon titre/bouton restent
-      // invisibles en permanence sur les 3 cartes visibles.
       v.addEventListener("play", function () { if (!v.muted) clone.classList.add("is-playing"); });
       v.addEventListener("pause", function () { clone.classList.remove("is-playing"); });
     }
   });
   track.insertBefore(lastClone, slides[0]);
   track.appendChild(firstClone);
+
+  // -- Fix du centrage natif (voir le bloc <style id="hero-carousel-
+  //    full-dict-fix"> plus haut pour le detail du bug) : de vrais
+  //    elements .hc-spacer remplacent le padding de #hcTrack (neutralise
+  //    via #id), dimensionnes avec la meme formule que la CSS d'origine
+  //    mais mesures sur la vraie largeur rendue -- donc toujours justes
+  //    quel que soit le bloc CSS qui l'emporte a une largeur d'ecran
+  //    donnee.
+  var spacerStart = document.createElement("div");
+  spacerStart.className = "hc-spacer";
+  spacerStart.setAttribute("aria-hidden", "true");
+  var spacerEnd = spacerStart.cloneNode();
+  track.insertBefore(spacerStart, track.firstChild);
+  track.appendChild(spacerEnd);
+
+  function sizeSpacers() {
+    var ref = slides[current] || slides[0];
+    var w = ref.getBoundingClientRect().width;
+    if (!w) return;
+    var px = Math.max(0, (viewport.clientWidth - w) / 2);
+    spacerStart.style.width = px + "px";
+    spacerEnd.style.width = px + "px";
+  }
+  sizeSpacers();
+
   var visual = Array.prototype.slice.call(track.querySelectorAll(".hc-slide"));
-  // visual[0] = clone de la dernière ; visual[1..total] = vraies ; visual[total+1] = clone de la première.
+  // visual[0] = clone de la derniere ; visual[1..total] = vraies ; visual[total+1] = clone de la premiere.
+
+  // -- Chargement paresseux --
+  var LOAD_RADIUS = 3;
+  function applyLazyWindow() {
+    visual.forEach(function (el, i) {
+      var v = el.querySelector(".hc-video");
+      if (!v) return;
+      var word = el.getAttribute("data-word");
+      var src = VIDEOS[word];
+      var within = Math.abs(i - (current + 1)) <= LOAD_RADIUS;
+      var existingSource = v.querySelector("source");
+      if (within && src && !existingSource) {
+        var source = document.createElement("source");
+        source.type = "video/mp4";
+        source.src = src;
+        v.appendChild(source);
+        v.preload = "metadata";
+        v.load();
+      } else if (!within && existingSource && v.paused) {
+        // Loin de la vue : on libere la memoire -- jamais une video en
+        // train de jouer.
+        v.removeAttribute("controls");
+        existingSource.remove();
+        v.removeAttribute("src");
+        v.load();
+        v.preload = "none";
+      }
+    });
+  }
 
   function updateUI() {
     slides.forEach(function (s, i) {
@@ -8151,11 +8301,10 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
     if (count) count.textContent = (current + 1) + " / " + total;
   }
 
-  // David, 2026-11-20 (7e passe) : revient sur la 4e passe -- seule la
-  // carte CENTRALE (active) joue automatiquement en boucle muette ;
-  // les deux voisines (gauche/droite) restent sur leur image statique
-  // et ne démarrent que lorsqu'on swipe jusqu'à elles (elles
-  // deviennent alors la carte active).
+  // David, 2026-11-20 (7e passe) : seule la carte CENTRALE (active) joue
+  // automatiquement en boucle muette ; les deux voisines restent sur
+  // leur image statique et ne demarrent que lorsqu'on swipe jusqu'a
+  // elles (elles deviennent alors la carte active).
   function syncAutoplayWindow() {
     var activeEl = visual[current + 1];
     visual.forEach(function (el) {
@@ -8163,9 +8312,9 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
       if (!v) return;
       if (el === activeEl) {
         v.loop = true;
-        if (v.paused) {
+        if (v.paused && v.querySelector("source")) {
           v.muted = true;
-          v.play().catch(function () { /* lecture auto bloquée -- rien de plus à faire */ });
+          v.play().catch(function () { /* lecture auto bloquee -- rien de plus a faire */ });
         }
       } else if (!v.paused) {
         v.pause();
@@ -8174,14 +8323,36 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
     });
   }
 
+  // David, 2026-11-30 : "quand on swipe ca ne se replac epas bien comme
+  // au depart" -- verifie empiriquement (Playwright) : scroll-snap-type:x
+  // mandatory (sur #hcViewport, defini dans plusieurs blocs CSS, repris
+  // tel quel) entre en conflit avec un scrollTo() declenche par JS sur
+  // une liste de diapositives tres rapprochees (325 au lieu de 5) --
+  // Chrome re-snappe systematiquement vers LE POINT DE DEPART au lieu de
+  // la cible demandee, meme en scroll instantane. On desactive donc le
+  // snap (en !important inline -- ca gagne toujours sur les regles
+  // externes !important, meme celles ajoutees apres dans le document)
+  // le temps du scroll programme, puis on le restaure une fois arrive.
+  // Le swipe tactile natif (sans appel JS) n'est jamais touche par ceci.
+  var snapRestoreTimer;
   function scrollToVisual(el, behavior) {
     var left = el.offsetLeft - (viewport.clientWidth - el.clientWidth) / 2;
-    viewport.scrollTo({ left: left, behavior: behavior || (reduced ? "auto" : "smooth") });
+    var effectiveBehavior = behavior || (reduced ? "auto" : "smooth");
+    viewport.style.setProperty("scroll-snap-type", "none", "important");
+    clearTimeout(snapRestoreTimer);
+    function restoreSnap() { viewport.style.removeProperty("scroll-snap-type"); }
+    if ("onscrollend" in window) {
+      viewport.addEventListener("scrollend", restoreSnap, { once: true });
+    } else {
+      snapRestoreTimer = setTimeout(restoreSnap, effectiveBehavior === "smooth" ? 500 : 60);
+    }
+    viewport.scrollTo({ left: left, behavior: effectiveBehavior });
   }
 
   function goTo(idx, behavior) {
     idx = ((idx % total) + total) % total; // boucle: jamais de fin de course
     current = idx;
+    applyLazyWindow();
     syncAutoplayWindow();
     scrollToVisual(visual[idx + 1], behavior);
     updateUI();
@@ -8190,8 +8361,8 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
   if (prevBtn) prevBtn.addEventListener("click", function () { goTo(current - 1); });
   if (nextBtn) nextBtn.addEventListener("click", function () { goTo(current + 1); });
 
-  // Garde `current` synchronisé quand la personne glisse elle-même
-  // (swipe tactile ou molette) au lieu d'utiliser les flèches ; et
+  // Garde `current` synchronise quand la personne glisse elle-meme
+  // (swipe tactile ou molette) au lieu d'utiliser les fleches ; et
   // referme la boucle sans transition visible si un clone est atteint.
   var scrollTimer;
   viewport.addEventListener("scroll", function () {
@@ -8206,20 +8377,32 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
       });
       if (closest === 0) {
         current = total - 1;
+        applyLazyWindow();
         syncAutoplayWindow();
         updateUI();
         scrollToVisual(visual[total], "auto");
       } else if (closest === visual.length - 1) {
         current = 0;
+        applyLazyWindow();
         syncAutoplayWindow();
         updateUI();
         scrollToVisual(visual[1], "auto");
       } else if (closest - 1 !== current) {
         current = closest - 1;
+        applyLazyWindow();
         syncAutoplayWindow();
         updateUI();
       }
     }, 90);
+  }, { passive: true });
+
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      sizeSpacers();
+      scrollToVisual(visual[current + 1], "auto");
+    }, 150);
   }, { passive: true });
 
   slides.forEach(function (slide, i) {
@@ -8231,39 +8414,27 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
     if (playBtn) {
       playBtn.addEventListener("click", function () {
         if (i !== current) goTo(i);
-        // Clic explicite = on veut le son : cette vidéo joue une fois,
-        // avec le son et des contrôles (les 2 voisines continuent leur
-        // boucle muette en arrière-plan, elles ne sont pas coupées).
+        else applyLazyWindow();
+        // Clic explicite = on veut le son : cette video joue une fois,
+        // avec le son et des controles (les 2 voisines continuent leur
+        // boucle muette en arriere-plan, elles ne sont pas coupees).
         video.loop = false;
         video.muted = false;
         video.setAttribute("controls", "");
-        // La vidéo joue déjà (boucle ambiante) : passer muted à false ne
-        // redéclenche pas l'évènement "play", donc on bascule la classe
-        // ici directement plutôt que de compter dessus.
         slide.classList.add("is-playing");
-        video.play().catch(function () { /* lecture bloquée par le navigateur -- rien à faire de plus */ });
+        video.play().catch(function () { /* lecture bloquee par le navigateur -- rien a faire de plus */ });
       });
     }
 
-    // David, 2026-11-20 (5e passe) : idem -- "is-playing" (qui masque le
-    // bouton et la méta) ne doit se déclencher que pour une lecture
-    // explicite avec son, jamais pour la boucle ambiante muette.
     video.addEventListener("play", function () { if (!video.muted) slide.classList.add("is-playing"); });
     video.addEventListener("pause", function () { slide.classList.remove("is-playing"); });
     video.addEventListener("ended", function () {
       slide.classList.remove("is-playing");
       video.removeAttribute("controls");
-      // Une fois la lecture avec son terminée, on reprend la boucle
-      // ambiante muette si cette vidéo fait toujours partie des 3
-      // visibles -- jamais figée sur la dernière image.
       syncAutoplayWindow();
     });
 
-    // Durée réelle, lue directement sur le fichier -- jamais inventée.
-    // David, 2026-11-20 (6e passe) : la pastille de durée restait vide --
-    // sur ces petits fichiers locaux, "loadedmetadata" arrive parfois
-    // avant même que ce script attache l'écouteur (déjà chargé au moment
-    // où on arrive ici), donc on vérifie aussi l'état déjà disponible.
+    // Duree reelle, lue directement sur le fichier -- jamais inventee.
     function showDur() {
       if (durEl && isFinite(video.duration)) {
         var s = Math.round(video.duration);
@@ -8276,7 +8447,8 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){hero.addEventListen
     if (video.readyState >= 1) showDur();
   });
 
-  goTo(0, "auto");
+  applyLazyWindow();
+  goTo(current, "auto");
 })();
 </script>
 
