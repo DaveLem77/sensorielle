@@ -2496,14 +2496,13 @@ body{overflow-x:hidden}
   width:clamp(230px, 30vw, 430px);
   aspect-ratio: 773 / 1000;
   transform-style:preserve-3d;
-  overflow:hidden;
-  border-radius:8px;
   filter:drop-shadow(0 50px 90px rgba(20,15,50,0.28)) drop-shadow(0 10px 24px rgba(20,15,50,0.16));
   will-change:transform;
 }
 .book-spine{
-  position:absolute; left:0; top:2%; bottom:2%; width:14px;
-  background:linear-gradient(90deg, rgba(8,13,37,0.40), rgba(8,13,37,0.08) 70%, transparent);
+  position:absolute; left:-3px; top:2%; bottom:2%; width:16px;
+  background:linear-gradient(90deg, rgba(8,13,37,0.35), rgba(8,13,37,0.05) 70%, transparent);
+  border-radius:6px 0 0 6px;
   z-index:40;
   pointer-events:none;
 }
@@ -2663,7 +2662,6 @@ body{overflow-x:hidden}
   var OUTRO_START = 0.92;
   var N = leaves.length; // 6 flips
   var span = (OUTRO_START - INTRO_END) / N;
-  var FLIP_FRACTION = 0.32; // each flip itself happens fast, in the first third of its slot -- the rest is a hold so the page stays readable before the next flip
 
   function render(){
     var rect = stage.getBoundingClientRect();
@@ -2683,12 +2681,11 @@ body{overflow-x:hidden}
     leaves.forEach(function(leaf, i){
       var start = INTRO_END + i*span;
       var end = start + span;
-      var localT = clamp((p - start) / (end - start), 0, 1);
-      var t = clamp(localT / FLIP_FRACTION, 0, 1); // reaches 1 quickly, then holds flipped for the rest of the slot
+      var t = clamp((p - start) / (end - start), 0, 1);
       var eased = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
       leaf.style.transform = 'rotateY(' + (-eased*174) + 'deg)';
       var shade = leaf.querySelector('.leaf-shade');
-      if (shade) shade.style.opacity = Math.sin(Math.min(t,1) * Math.PI) * 0.6;
+      if (shade) shade.style.opacity = Math.sin(t * Math.PI) * 0.6;
     });
   }
 
